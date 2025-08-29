@@ -1,0 +1,1 @@
+alter table app_user add column full_name varchar(255), add column address text;

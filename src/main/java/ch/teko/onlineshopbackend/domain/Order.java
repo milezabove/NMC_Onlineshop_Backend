@@ -25,8 +25,7 @@ public class Order {
     @Column(name = "order_status", nullable = false)
     private String orderStatus;
 
-    // << this maps the join table order_articles
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "order_articles", joinColumns = @JoinColumn(name = "order_id"))
     @MapKeyJoinColumn(name = "article_id")
     @Column(name = "quantity", nullable = false)

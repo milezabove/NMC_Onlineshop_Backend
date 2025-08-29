@@ -15,24 +15,26 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-    private final UserRepository users;
+    private final UserRepository userRepository;
     private final PasswordEncoder encoder;
     private final JwtUtil jwt;
 
     public AuthController(UserRepository u, PasswordEncoder e, JwtUtil j){
-        this.users=u; this.encoder=e; this.jwt=j;
+        this.userRepository =u; this.encoder=e; this.jwt=j;
     }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest req){
         if (req.getEmail()==null || req.getPassword()==null)
             return ResponseEntity.badRequest().build();
-        if (users.existsByEmail(req.getEmail()))
+        if (userRepository.existsByEmail(req.getEmail()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("E-Mail bereits vergeben");
         var u = new User();
         u.setEmail(req.getEmail());
         u.setPassword(encoder.encode(req.getPassword()));
-        users.save(u);
+        u.setFullName(req.getFullName());
+        u.setAddress(req.getAddress());
+        userRepository.save(u);
         String token = jwt.generateToken(u.getEmail());
         long expires = 60L*60L*2L;
         return ResponseEntity.status(HttpStatus.CREATED).body(new AuthResponse(token, expires));
@@ -40,7 +42,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest req){
-        var u = users.findByEmail(req.getEmail()).orElse(null);
+        var u = userRepository.findByEmail(req.getEmail()).orElse(null);
         if (u==null || !encoder.matches(req.getPassword(), u.getPassword()))
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         String token = jwt.generateToken(u.getEmail());

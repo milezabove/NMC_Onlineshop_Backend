@@ -1,11 +1,9 @@
 package ch.teko.onlineshopbackend.web.rest;
 
 import ch.teko.onlineshopbackend.service.OrderService;
+import ch.teko.onlineshopbackend.service.dto.OrderDTO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,5 +16,10 @@ public class OrderController {
     @PostMapping("/purchase")
     public OrderService.PurchaseResponse purchase(@RequestBody List<OrderService.Item> items) {
         return service.purchase(items);
+    }
+
+    @GetMapping()
+    public List<OrderDTO> getOrders() {
+        return service.getOrders();
     }
 }

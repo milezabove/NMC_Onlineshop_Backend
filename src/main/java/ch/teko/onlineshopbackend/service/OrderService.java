@@ -1,9 +1,11 @@
 package ch.teko.onlineshopbackend.service;
 
+import ch.teko.onlineshopbackend.domain.Article;
 import ch.teko.onlineshopbackend.domain.Order;
 import ch.teko.onlineshopbackend.repository.ArticleRepository;
 import ch.teko.onlineshopbackend.repository.OrderRepository;
 import ch.teko.onlineshopbackend.repository.UserRepository;
+import ch.teko.onlineshopbackend.service.dto.OrderDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -12,9 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -46,7 +46,7 @@ public class OrderService {
         var order = new Order();
         order.setUser(user);
         order.setOrderDate(Instant.now());
-        order.setOrderStatus("PLACED");
+        order.setOrderStatus("Bestätigt");
 
         double total = 0.0;
         for (var a : articles) {
@@ -68,6 +68,49 @@ public class OrderService {
 
         return new PurchaseResponse(order.getId(), order.getOrderStatus(), total);
     }
+
+    @Transactional(readOnly = true)
+    public List<OrderDTO> getOrders() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getName() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        var orders = orderRepo.findAllByUser_EmailOrderByOrderDateDesc(auth.getName());
+
+        var orderDTOS = new ArrayList<OrderDTO>();
+        for (Order o : orders) {
+            double total = 0d;
+            var items = new ArrayList<OrderDTO.Item>();
+
+            for (Map.Entry<Article, Integer> e : o.getArticles().entrySet()) {
+                var a   = e.getKey();
+                var qty = Optional.ofNullable(e.getValue()).orElse(0);
+                var price = Optional.ofNullable(a.getPrice()).orElse(0d);
+                var line  = price * qty;
+
+                var it = new OrderDTO.Item();
+                it.setArticleId(a.getId());
+                it.setName(a.getName());
+                it.setImageUrl(a.getImageUrl());
+                it.setPrice(price);
+                it.setQuantity(qty);
+                it.setLineTotal(line);
+                items.add(it);
+                total += line;
+            }
+
+            var dto = new OrderDTO();
+            dto.setId(o.getId());
+            dto.setOrderDate(o.getOrderDate());
+            dto.setOrderStatus(o.getOrderStatus());
+            dto.setItems(items);
+            dto.setTotal(Math.round(total * 100.0) / 100.0);
+            orderDTOS.add(dto);
+        }
+        return orderDTOS;
+    }
+
+
 
     public record Item(Long articleId, Integer quantity) {}
     public record PurchaseResponse(Long orderId, String status, double total) {}
