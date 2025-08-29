@@ -1,4 +1,4 @@
-package domain;
+package ch.teko.onlineshopbackend.domain;
 
 import jakarta.persistence.*;
 import lombok.Data;

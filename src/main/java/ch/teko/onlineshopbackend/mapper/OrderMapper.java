@@ -1,9 +1,8 @@
-package mapper;
+package ch.teko.onlineshopbackend.mapper;
 
 import ch.teko.onlineshopbackend.service.dto.OrderDTO;
-import domain.Order;
+import ch.teko.onlineshopbackend.domain.Order;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.springframework.stereotype.Component;
 
 @Mapper(componentModel = "spring")
