@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Entity
-@Table(name = "orders") // matches your DDL
+@Table(name = "orders")
 @Data
 public class Order {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

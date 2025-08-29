@@ -56,16 +56,10 @@ public class OrderService {
         }
         total = Math.round(total * 100.0) / 100.0;
 
-        order = orderRepo.save(order); // persists orders + order_articles
+        order = orderRepo.save(order);
 
-        var sb = new StringBuilder("Danke für Ihre Bestellung #"+order.getId()+"\n\n");
-        for (var e : order.getArticles().entrySet()) {
-            var a = e.getKey(); int q = e.getValue();
-            sb.append(String.format("- %s x%d (CHF %.2f)\n", a.getName(), q, a.getPrice()*q));
-        }
-        sb.append(String.format("\nSumme: CHF %.2f\nStatus: %s\n", total, order.getOrderStatus()));
-        emailService.sendOrderConfirmation(user.getEmail(), "Bestellbestätigung #"+order.getId(), sb.toString());
-
+        String html = emailService.buildOrderHtml(order, total);
+        emailService.sendOrderConfirmationHtml(user.getEmail(), "Bestellbestätigung #"+order.getId(), html);
         return new PurchaseResponse(order.getId(), order.getOrderStatus(), total);
     }
 
